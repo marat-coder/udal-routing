@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from custom_proxy_domains import effective_proxy_sites
 
 
 def args():
@@ -44,7 +45,7 @@ def desired(policy, repo, tag, last_updated, url_mode):
         "RouteOrder": policy["routeOrder"],
         "DirectSites": policy["directSites"],
         "DirectIp": policy["directIp"],
-        "ProxySites": policy["proxySites"],
+        "ProxySites": effective_proxy_sites(policy),
         "ProxyIp": policy["proxyIp"],
         "BlockSites": policy["blockSites"],
         "BlockIp": policy["blockIp"],

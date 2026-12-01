@@ -82,6 +82,9 @@ jobs:
           set -euo pipefail
           python3 -m compileall -q scripts tests
           bash -n scripts/build-geosite.sh scripts/build-geoip.sh scripts/validate-geodata.sh scripts/publish-validated-draft.sh
+          python3 scripts/custom_proxy_domains.py \
+            --policy config/routing-policy.json \
+            --baseline config/baseline-routing-policy-2026.09.25.3.json
           python3 -m unittest discover -s tests -v
 
   phase-b-geodata-smoke:
@@ -154,7 +157,7 @@ jobs:
             work/ci-geodata/UDAL-GEOSITE.dat \
             work/ci-geodata/UDAL-GEOIP.dat \
             work/ci-xray/unpacked/xray \
-            config/baseline-routing-policy-2026.09.25.3.json \
+            config/routing-policy.json \
             config/validation-contract.json \
             work/ci-geodata-validation
 
@@ -181,7 +184,7 @@ jobs:
           import json
           from pathlib import Path
 
-          policy_path = Path("config/routing-policy.json")
+          policy_path = Path("config/baseline-routing-policy-2026.09.25.3.json")
           policy_sha = hashlib.sha256(policy_path.read_bytes()).hexdigest()
           expected_policy_sha = "8654b9f9b941e0e43c384eee5adb152d113916286cc75abc5faa8a17a0133942"
           if policy_sha != expected_policy_sha:
@@ -244,7 +247,7 @@ jobs:
           python3 scripts/make-fingerprint.py \
             --provenance "$TEST_ROOT/frozen-provenance-raw.json" \
             --relevant-hash c826e971a42c88920069cb6d7c14b3e7fb5da018db88f0cccc9d30485e07d34b \
-            --policy config/routing-policy.json \
+            --policy config/baseline-routing-policy-2026.09.25.3.json \
             --fingerprint-schema v2 \
             --build-contract config/build-contract.json \
             --output "$TEST_ROOT/frozen-provenance.json"
@@ -291,7 +294,7 @@ jobs:
             --build-contract config/build-contract.json
             --toolchain-lock config/toolchain-lock.json
             --validation-contract config/validation-contract.json
-            --policy config/routing-policy.json
+            --policy config/baseline-routing-policy-2026.09.25.3.json
             --provenance "$TEST_ROOT/frozen-provenance.json"
             --tag 2099.01.01.999
             --previous-production 2026.09.25.3
@@ -451,7 +454,7 @@ jobs:
           assert "meta" not in p["geositeTopLevel"]
 
           assert bp["proxyIp"] == ["geoip:telegram", "geoip:facebook"]
-          assert bp == p
+          assert {k: v for k, v in p.items() if k != "customProxyDomains"} == bp
 
           assert b["baselineRelease"] == "2026.09.25.3"
           assert b["contracts"]["proxyIp"] == ["geoip:telegram", "geoip:facebook"]
@@ -463,10 +466,12 @@ jobs:
               "schema": 1,
               "status": "KNOWN_RUNTIME_METADATA_NONDETERMINISM",
           }
-          print("ROUTING_POLICY_BASELINE_LOCK=PASS")
           print("MANIFEST_ARCHITECTURE_V2=PASS")
           print("REPOSITORY_CONFIG=PASS")
           PY
+          python3 scripts/custom_proxy_domains.py \
+            --policy "$POLICY_FILE" \
+            --baseline "$BASELINE_POLICY_FILE"
 
       - name: Download and verify immutable baseline templates
         env:
@@ -901,7 +906,8 @@ jobs:
           set -euo pipefail
           python3 scripts/validate-routing-diff.py \
             --baseline work/baseline-release/UDAL-ROUTING.json \
-            --candidate work/bundle/UDAL-ROUTING.json
+            --candidate work/bundle/UDAL-ROUTING.json \
+            --policy "$POLICY_FILE"
 
       - name: Pre-manifest secret scan
         if: ${{ steps.meta.outputs.no_changes != 'true' }}

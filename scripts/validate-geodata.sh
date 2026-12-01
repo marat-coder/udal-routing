@@ -13,6 +13,7 @@ XRAY="$(realpath "$4")"
 POLICY="$(realpath "$5")"
 CONTRACT="$(realpath "$6")"
 WORK="$(realpath -m "$7")"
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
 
 if [[ -e "$WORK" ]]; then
   echo "FAIL: validation work directory already exists: $WORK" >&2
@@ -46,11 +47,13 @@ print("GEOSITE_CATEGORY_COUNT=31")
 print("GEOSITE_CATEGORY_SET=PASS")
 PY
 
-python3 - "$POLICY" "$CONTRACT" "$WORK/xray-config.json" <<'PY'
+python3 - "$POLICY" "$CONTRACT" "$WORK/xray-config.json" "$SCRIPT_DIR" <<'PY'
 import json, sys
 from pathlib import Path
 policy = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 contract = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+sys.path.insert(0, sys.argv[4])
+from custom_proxy_domains import custom_proxy_domains
 
 if policy["proxyIp"] != contract["proxyIpExact"]:
     raise SystemExit(f"FAIL: ProxyIp exact contract mismatch: {policy['proxyIp']}")
@@ -74,7 +77,7 @@ cfg = {
         "rules": [
             {
                 "type": "field",
-                "domain": [f"geosite:{x}" for x in policy["geositeTopLevel"]],
+                "domain": [f"geosite:{x}" for x in policy["geositeTopLevel"]] + custom_proxy_domains(policy),
                 "outboundTag": "proxy"
             },
             {

@@ -49,6 +49,10 @@
     "geosite:disney",
     "geosite:ru-blocked"
   ],
+  "customProxyDomains": [
+    "domain:orbi.build",
+    "domain:docs.rw"
+  ],
   "proxyIp": [
     "geoip:telegram",
     "geoip:facebook"

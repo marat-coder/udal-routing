@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse, hashlib, json, re
 from pathlib import Path
+from custom_proxy_domains import effective_proxy_sites
 
 def sha256(path):
     h=hashlib.sha256()
@@ -41,7 +42,7 @@ for path in (snap_path,live_path,manifest_path,sums_path):
     if path.read_bytes().startswith(b"\xef\xbb\xbf"): raise SystemExit(f"FAIL: BOM {path.name}")
 snap=json.loads(snap_path.read_text()); live=json.loads(live_path.read_text())
 checks={"Name":policy["name"],"GlobalProxy":False,"UseChunkFiles":True,"RouteOrder":"block-direct-proxy",
-"DirectSites":policy["directSites"],"DirectIp":policy["directIp"],"ProxySites":policy["proxySites"],"ProxyIp":policy["proxyIp"],
+"DirectSites":policy["directSites"],"DirectIp":policy["directIp"],"ProxySites":effective_proxy_sites(policy),"ProxyIp":policy["proxyIp"],
 "BlockSites":[],"BlockIp":[],"DomainStrategy":"IPIfNonMatch","FakeDNS":False}
 for label,routing in (("snapshot",snap),("live",live)):
     for k,v in checks.items():
@@ -85,7 +86,7 @@ expected_toolchain={"sha256":sha256(tc_path),"lock":tc}
 if m.get("toolchain")!=expected_toolchain: raise SystemExit("FAIL: manifest toolchain lock")
 expected_policy={
     "sha256":sha256(policy_path),"geositeTotal":len(policy["geositeTopLevel"]),
-    "proxySites":policy["proxySites"],"geositeReserve":policy["geositeReserve"],"proxyIp":policy["proxyIp"],
+    "proxySites":effective_proxy_sites(policy),"geositeReserve":policy["geositeReserve"],"proxyIp":policy["proxyIp"],
     "directIp":policy["directIp"],"blockSites":policy["blockSites"],"blockIp":policy["blockIp"],
     "globalProxy":policy["globalProxy"],"routeOrder":policy["routeOrder"],"useChunkFiles":policy["useChunkFiles"],
     "domainStrategy":policy["domainStrategy"],"fakeDns":policy["fakeDns"]
