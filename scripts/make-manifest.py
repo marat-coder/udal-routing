@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse, hashlib, json
 from pathlib import Path
+from custom_proxy_domains import effective_proxy_sites
 
 def sha256(path):
     h=hashlib.sha256()
@@ -33,7 +34,7 @@ for name in bc["preManifestArtifacts"]:
 
 routing_policy={
  "sha256":sha256(policy_path),"geositeTotal":len(policy["geositeTopLevel"]),
- "proxySites":policy["proxySites"],"geositeReserve":policy["geositeReserve"],"proxyIp":policy["proxyIp"],
+ "proxySites":effective_proxy_sites(policy),"geositeReserve":policy["geositeReserve"],"proxyIp":policy["proxyIp"],
  "directIp":policy["directIp"],"blockSites":policy["blockSites"],"blockIp":policy["blockIp"],
  "globalProxy":policy["globalProxy"],"routeOrder":policy["routeOrder"],"useChunkFiles":policy["useChunkFiles"],
  "domainStrategy":policy["domainStrategy"],"fakeDns":policy["fakeDns"]
