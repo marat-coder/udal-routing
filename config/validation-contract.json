@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "geositeTotal": 31,
-  "proxySitesActive": 22,
+  "geositeTotal": 32,
+  "proxySitesActive": 23,
   "geositeReserve": 9,
   "geoipValidationCategories": [
     "private",

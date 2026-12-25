@@ -51,7 +51,8 @@ if strip_urls(snap)!=strip_urls(live): raise SystemExit("FAIL: snapshot/live rou
 print("ROUTING_SEMANTIC_EQUIVALENCE=PASS")
 
 active={x.removeprefix("geosite:") for x in policy["proxySites"]}; reserve=set(policy["geositeReserve"]); top=set(policy["geositeTopLevel"])
-if (len(top),len(active),len(reserve))!=(31,22,9) or active|reserve!=top or active&reserve: raise SystemExit("FAIL: 31/22/9 contract mismatch")
+counts=(vc["geositeTotal"],vc["proxySitesActive"],vc["geositeReserve"])
+if counts!=(32,23,9) or (len(top),len(active),len(reserve))!=counts or active|reserve!=top or active&reserve: raise SystemExit("FAIL: 32/23/9 contract mismatch")
 
 prefix=f"https://github.com/{a.repo}/releases/download/{a.tag}"
 if snap.get("Geoipurl")!=f"{prefix}/UDAL-GEOIP.dat": raise SystemExit("FAIL: snapshot Geoipurl")
