@@ -442,8 +442,8 @@ jobs:
           b = json.loads(Path("config/baseline-2026.09.25.3.json").read_text())
           mc = json.loads(Path("config/manifest-schema-v2.json").read_text())
 
-          assert len(p["geositeTopLevel"]) == 31
-          assert len(p["proxySites"]) == 22
+          assert len(p["geositeTopLevel"]) == 32
+          assert len(p["proxySites"]) == 23
           assert len(p["geositeReserve"]) == 9
           assert p["proxyIp"] == ["geoip:telegram", "geoip:facebook"]
           assert "geoip:ru-blocked" not in p["proxyIp"]
@@ -451,7 +451,10 @@ jobs:
           assert "meta" not in p["geositeTopLevel"]
 
           assert bp["proxyIp"] == ["geoip:telegram", "geoip:facebook"]
-          assert bp == p
+          assert p == dict(bp,
+              proxySites=bp["proxySites"] + ["geosite:ookla-speedtest"],
+              geositeTopLevel=bp["geositeTopLevel"] + ["ookla-speedtest"],
+          )
 
           assert b["baselineRelease"] == "2026.09.25.3"
           assert b["contracts"]["proxyIp"] == ["geoip:telegram", "geoip:facebook"]

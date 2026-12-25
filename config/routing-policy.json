@@ -47,7 +47,8 @@
     "geosite:deezer",
     "geosite:tiktok",
     "geosite:disney",
-    "geosite:ru-blocked"
+    "geosite:ru-blocked",
+    "geosite:ookla-speedtest"
   ],
   "proxyIp": [
     "geoip:telegram",
@@ -86,7 +87,8 @@
     "epicgames",
     "roblox",
     "dailymotion",
-    "vimeo"
+    "vimeo",
+    "ookla-speedtest"
   ],
   "geositeReserve": [
     "reddit",

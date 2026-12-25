@@ -19,9 +19,15 @@ if cand.get("ProxyIp") != expected_proxy_ip:
 if "geoip:ru-blocked" in cand.get("ProxyIp", []):
     raise SystemExit("FAIL: broad geoip:ru-blocked is active")
 
-keys = sorted(set(base) | set(cand))
-changed = [k for k in keys if base.get(k) != cand.get(k)]
-expected = {"Geoipurl", "Geositeurl", "LastUpdated"}
+base_proxy_sites = base.get("ProxySites")
+if (not isinstance(base_proxy_sites, list) or "geosite:ookla-speedtest" in base_proxy_sites
+        or cand.get("ProxySites") != base_proxy_sites + ["geosite:ookla-speedtest"]):
+    raise SystemExit("FAIL: ProxySites must add only geosite:ookla-speedtest")
+
+if base.keys() != cand.keys():
+    raise SystemExit("FAIL: unexpected routing field set")
+changed = [k for k in sorted(base) if base[k] != cand[k]]
+expected = {"Geoipurl", "Geositeurl", "LastUpdated", "ProxySites"}
 
 if set(changed) != expected:
     raise SystemExit(f"FAIL: unexpected routing semantic diff: {changed}")

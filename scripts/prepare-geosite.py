@@ -22,14 +22,23 @@ def load_policy(path: Path):
     with path.open("r", encoding="utf-8") as f:
         policy = json.load(f)
 
+    baseline_path = Path(__file__).resolve().parents[1] / "config/baseline-routing-policy-2026.09.25.3.json"
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    speedtest = dict(baseline,
+                     proxySites=baseline["proxySites"] + ["geosite:ookla-speedtest"],
+                     geositeTopLevel=baseline["geositeTopLevel"] + ["ookla-speedtest"])
+    if policy not in (baseline, speedtest):
+        raise SystemExit("FAIL: routing policy must be the baseline or its exact Ookla Speedtest addition")
+
     top = policy["geositeTopLevel"]
     active = [x.removeprefix("geosite:") for x in policy["proxySites"]]
     reserve = policy["geositeReserve"]
+    expected_top, expected_active = (32, 23) if policy == speedtest else (31, 22)
 
-    if len(top) != 31 or len(set(top)) != 31:
-        raise SystemExit("FAIL: geositeTopLevel must contain exactly 31 unique categories")
-    if len(active) != 22 or len(set(active)) != 22:
-        raise SystemExit("FAIL: proxySites must contain exactly 22 unique geosite categories")
+    if len(top) != expected_top or len(set(top)) != expected_top:
+        raise SystemExit(f"FAIL: geositeTopLevel must contain exactly {expected_top} unique categories")
+    if len(active) != expected_active or len(set(active)) != expected_active:
+        raise SystemExit(f"FAIL: proxySites must contain exactly {expected_active} unique geosite categories")
     if len(reserve) != 9 or len(set(reserve)) != 9:
         raise SystemExit("FAIL: geositeReserve must contain exactly 9 unique categories")
     if set(active) | set(reserve) != set(top):

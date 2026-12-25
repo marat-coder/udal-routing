@@ -38,11 +38,11 @@ dump = Path(sys.argv[1]).read_text(encoding="utf-8")
 policy = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 actual = re.findall(r'^  - name: "([^"]+)"$', dump, flags=re.MULTILINE)
 expected = policy["geositeTopLevel"]
-if len(actual) != 31 or len(set(actual)) != 31:
+if len(actual) != len(expected) or len(set(actual)) != len(expected):
     raise SystemExit(f"FAIL: geosite count {len(actual)}")
 if set(actual) != set(expected):
     raise SystemExit("FAIL: geosite category set mismatch")
-print("GEOSITE_CATEGORY_COUNT=31")
+print(f"GEOSITE_CATEGORY_COUNT={len(actual)}")
 print("GEOSITE_CATEGORY_SET=PASS")
 PY
 
